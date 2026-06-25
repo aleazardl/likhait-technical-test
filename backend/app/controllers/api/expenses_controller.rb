@@ -48,11 +48,12 @@ class Api::ExpensesController < ApplicationController
   end
 
   def format_expense(expense)
-    {
+  {
       id: expense.id,
       description: expense.description,
       amount: expense.amount.to_f,
       category: expense.category.name,
+      category_emoji: expense.category.emoji,
       date: expense.date.to_s,
       created_at: expense.created_at,
       updated_at: expense.updated_at

@@ -10,11 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_02_18_000002) do
+ActiveRecord::Schema[7.2].define(version: 2026_06_25_194144) do
   create_table "categories", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.string "name", limit: 100, null: false
     t.timestamp "created_at", default: -> { "CURRENT_TIMESTAMP" }
     t.timestamp "updated_at", default: -> { "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP" }
+    t.string "emoji"
     t.index ["name"], name: "idx_name"
     t.index ["name"], name: "index_categories_on_name", unique: true
     t.index ["name"], name: "name", unique: true

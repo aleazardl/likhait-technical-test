@@ -168,6 +168,35 @@ const Sidebar: React.FC<SidebarProps> = ({
           </svg>
           <span style={navTextStyle}>History</span>
         </button>
+        <button
+          style={{
+            ...navItemStyle,
+            background: currentPage === "categories" ? COLORS.primary.p03 : "transparent",
+          }}
+          onClick={() => onNavigate?.("categories")}
+          onMouseEnter={(e) => {
+            if (currentPage !== "categories") {
+              e.currentTarget.style.background = COLORS.primary.p02;
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (currentPage !== "categories") {
+              e.currentTarget.style.background = "transparent";
+            }
+          }}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M4 6h16M4 10h16M4 14h8M4 18h8" />
+          </svg>
+          <span style={navTextStyle}>Categories</span>
+        </button>
       </nav>
     </aside>
   );
