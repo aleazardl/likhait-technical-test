@@ -14,11 +14,12 @@ interface Category {
 
 const CategoriesPage: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
+
+  // Add state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryEmoji, setNewCategoryEmoji] = useState("📦");
   const [customEmoji, setCustomEmoji] = useState("");
-  const [error, setError] = useState("");
 
   // Edit state
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -28,18 +29,22 @@ const CategoriesPage: React.FC = () => {
   const [editCustomEmoji, setEditCustomEmoji] = useState("");
   const [editError, setEditError] = useState("");
 
+  // Delete state
+  const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
   const loadCategories = () => fetchCategories().then(setCategories);
 
   useEffect(() => { loadCategories(); }, []);
 
   // Add
   const handleAddCategory = async () => {
-    if (!newCategoryName.trim()) { setError("Category name is required."); return; }
+    if (!newCategoryName.trim()) { alert("Category name is required."); return; }
     try {
       await createCategory(newCategoryName.trim(), customEmoji || newCategoryEmoji);
       await loadCategories();
       handleCloseAdd();
-    } catch { setError("Failed to save category."); }
+    } catch { alert("Failed to save category."); }
   };
 
   const handleCloseAdd = () => {
@@ -47,7 +52,6 @@ const CategoriesPage: React.FC = () => {
     setNewCategoryName("");
     setNewCategoryEmoji("📦");
     setCustomEmoji("");
-    setError("");
   };
 
   // Edit
@@ -68,6 +72,20 @@ const CategoriesPage: React.FC = () => {
       setIsEditModalOpen(false);
       setEditingCategory(null);
     } catch { setEditError("Failed to update category."); }
+  };
+
+  // Delete
+  const handleOpenDelete = (cat: Category) => {
+    setDeletingCategory(cat);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await loadCategories();
+      setIsDeleteModalOpen(false);
+      setDeletingCategory(null);
+    } catch { alert("Failed to delete category."); }
   };
 
   const emojiPicker = (selected: string, custom: string, onSelect: (e: string) => void, onCustom: (e: string) => void) => (
@@ -113,6 +131,7 @@ const CategoriesPage: React.FC = () => {
             <span style={{ flex: 1 }}>{cat.name}</span>
             <div style={{ display: "flex", gap: "0.5rem" }}>
               <Button variant="secondary" size="small" onClick={() => handleOpenEdit(cat)}>Edit</Button>
+              <Button variant="danger" size="small" onClick={() => handleOpenDelete(cat)}>Delete</Button>
             </div>
           </li>
         ))}
@@ -151,6 +170,25 @@ const CategoriesPage: React.FC = () => {
           <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end" }}>
             <Button variant="secondary" onClick={() => setIsEditModalOpen(false)}>Cancel</Button>
             <Button variant="primary" onClick={handleEditCategory}>Save Changes</Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} title="Delete Category">
+        <div style={{ padding: "1rem 0" }}>
+          <p style={{ marginBottom: "1.5rem", color: COLORS.text.primary }}>
+            Are you sure you want to delete this category?
+          </p>
+          {deletingCategory && (
+            <p style={{ marginBottom: "1.5rem", color: COLORS.text.secondary }}>
+              <span style={{ fontSize: "1.5rem" }}>{deletingCategory.emoji || getCategoryEmoji(deletingCategory.name)}</span>{" "}
+              <strong>{deletingCategory.name}</strong>
+            </p>
+          )}
+          <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end" }}>
+            <Button variant="secondary" onClick={() => setIsDeleteModalOpen(false)}>Cancel</Button>
+            <Button variant="danger" onClick={handleConfirmDelete}>Delete</Button>
           </div>
         </div>
       </Modal>
